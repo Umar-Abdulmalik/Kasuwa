@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — Kasuwa</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 20px; color: #f5f1e8;
+      background:
+        radial-gradient(600px 400px at 15% 10%, rgba(201,162,39,.18), transparent 60%),
+        radial-gradient(700px 500px at 85% 90%, rgba(15,118,110,.22), transparent 60%),
+        linear-gradient(160deg, #0b0d10 0%, #11141a 55%, #0b0d10 100%);
+    }
+    .card {
+      width: min(94vw, 400px); padding: 36px 32px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(201,162,39,.35);
+      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    }
+    .logo { text-align: center; margin-bottom: 10px; }
+    h1 { text-align: center; font-size: 26px; margin: 6px 0 4px; letter-spacing: .3px; }
+    .sub { text-align: center; color: #b8b2a4; margin: 0 0 26px; font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #d8d2c2; margin: 16px 0 7px; }
+    input {
+      width: 100%; padding: 13px 14px; font-size: 15px; color: #f5f1e8;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 12px; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus { border-color: #c9a227; box-shadow: 0 0 0 3px rgba(201,162,39,.22); }
+    button {
+      width: 100%; margin-top: 26px; padding: 14px; border: 0; cursor: pointer;
+      border-radius: 12px; font-size: 16px; font-weight: 700; color: #1a1405;
+      background: linear-gradient(135deg, #e6c56a, #c9a227 55%, #a9831c);
+      box-shadow: 0 10px 24px rgba(201,162,39,.28);
+      transition: transform .15s, box-shadow .15s;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(201,162,39,.36); }
+    .error {
+      background: rgba(185,28,28,.16); border: 1px solid rgba(248,113,113,.45);
+      color: #fecaca; padding: 11px 13px; border-radius: 12px; font-size: 14px;
+    }
+    .foot { text-align: center; color: #8f8a7c; font-size: 13px; margin-top: 22px; }
+    .foot b { color: #e6c56a; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.1">
+        <path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9L12 2.5Z"/>
+        <path d="M3 7.5 12 12.5 21 7.5M12 12.5v9"/>
+      </svg>
+    </div>
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to your Kasuwa shop</p>
+    {% if form.errors %}<p class="error">Username or password is incorrect. Please try again.</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <label for="id_username">Username</label>
+      {{ form.username }}
+      <label for="id_password">Password</label>
+      {{ form.password }}
+      <button type="submit">Login &rarr;</button>
+    </form>
+    <p class="foot">Secure by design — <b>Kasuwa</b></p>
+  </div>
+</body>
+</html>
