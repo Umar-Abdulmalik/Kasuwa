@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kasuwa{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin: 0; min-height: 100vh; color: #f5f1e8;
+      background:
+        radial-gradient(700px 420px at 10% 0%, rgba(201,162,39,.16), transparent 60%),
+        radial-gradient(800px 520px at 90% 100%, rgba(15,118,110,.20), transparent 60%),
+        linear-gradient(160deg, #0b0d10 0%, #11141a 55%, #0b0d10 100%);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 22px; max-width: 960px; margin: 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 21px; font-weight: 700; color: #f5f1e8; text-decoration: none; }
+    .logout {
+      background: rgba(255,255,255,.06); color: #e6c56a; cursor: pointer;
+      border: 1px solid rgba(201,162,39,.45); padding: 9px 16px;
+      border-radius: 10px; font-weight: 600; transition: background .2s;
+    }
+    .logout:hover { background: rgba(201,162,39,.16); }
+    main { max-width: 960px; margin: 0 auto; padding: 10px 22px 40px; }
+    .card {
+      padding: 28px; border-radius: 20px;
+      background: rgba(255,255,255,.045);
+      border: 1px solid rgba(201,162,39,.35);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+    h2 { margin: 0 0 8px; font-size: 26px; }
+    h2 span { color: #e6c56a; }
+    .muted { color: #b8b2a4; line-height: 1.55; }
+    .btn {
+      display: inline-block; padding: 12px 20px; border: 0; cursor: pointer;
+      border-radius: 12px; font-size: 15px; font-weight: 700; color: #1a1405;
+      background: linear-gradient(135deg, #e6c56a, #c9a227 55%, #a9831c);
+      box-shadow: 0 10px 24px rgba(201,162,39,.28);
+      text-decoration: none; transition: transform .15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-danger { background: linear-gradient(135deg, #f87171, #b91c1c); color: white; box-shadow: none; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #d8d2c2; margin: 16px 0 7px; }
+    input {
+      width: 100%; padding: 13px 14px; font-size: 15px; color: #f5f1e8;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 12px; outline: none;
+    }
+    input:focus { border-color: #c9a227; box-shadow: 0 0 0 3px rgba(201,162,39,.22); }
+    .product {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 16px 18px; margin-top: 12px; border-radius: 14px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.10);
+    }
+    .product h3 { margin: 0 0 3px; font-size: 16px; }
+    .product p { margin: 0; color: #9d9789; font-size: 14px; }
+    .price { color: #e6c56a; font-weight: 700; white-space: nowrap; }
+    .low { color: #fca5a5; font-weight: 700; }
+    .delete-link { color: #fca5a5; font-size: 13px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="{% url 'home' %}">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.2">
+        <path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9L12 2.5Z"/>
+        <path d="M3 7.5 12 12.5 21 7.5M12 12.5v9"/>
+      </svg>
+      Kasuwa
+    </a>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="logout" type="submit">Log out</button>
+    </form>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

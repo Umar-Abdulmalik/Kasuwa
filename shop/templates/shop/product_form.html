@@ -1,0 +1,15 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Add product — Kasuwa{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width:520px;margin:0 auto">
+  <h2>Add <span>product</span></h2>
+  <p class="muted">It will belong to your shop only.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit" style="width:100%;margin-top:10px">Save product</button>
+  </form>
+</section>
+{% endblock %}

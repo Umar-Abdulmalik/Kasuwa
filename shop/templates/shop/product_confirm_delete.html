@@ -1,0 +1,15 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Delete product — Kasuwa{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width:520px;margin:0 auto">
+  <h2>Delete <span>{{ product.name }}</span>?</h2>
+  <p class="muted">This removes the product from your shop. This cannot be undone.</p>
+  <form method="post" style="margin-top:18px">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, delete it</button>
+    <a class="btn" href="{% url 'home' %}" style="margin-left:10px">Cancel</a>
+  </form>
+</section>
+{% endblock %}
