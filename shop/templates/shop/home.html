@@ -6,6 +6,8 @@
 <section class="card">
   <h2>Welcome, <span>{{ user.username }}</span></h2>
   <p class="muted">Your shop at a glance. Track products, watch stock levels, and record every sale — securely, from any phone.</p>
+  <p style="margin:18px 0 4px;font-size:15px;color:#b8b2a4">Today's sales</p>
+  <p style="margin:0;font-size:34px;font-weight:800;color:#e6c56a">₦{{ todays_total }}</p>
   <p style="margin-top:20px"><a class="btn" href="{% url 'product_create' %}">+ Add product</a></p>
 </section>
 
@@ -21,10 +23,28 @@
           &nbsp;·&nbsp; <a class="delete-link" href="{% url 'product_delete' product.pk %}">Delete</a>
         </p>
       </div>
-      <div class="price">₦{{ product.price }}</div>
+      <div style="text-align:right">
+        <div class="price">₦{{ product.price }}</div>
+        <a class="btn" href="{% url 'sale_create' product.pk %}" style="padding:8px 16px;margin-top:8px;font-size:14px">Sell</a>
+      </div>
     </div>
   {% empty %}
     <p class="muted">No products yet. Add your first one above.</p>
+  {% endfor %}
+</section>
+
+<section style="margin-top:26px">
+  <h2 style="font-size:20px">Today's sales</h2>
+  {% for sale in todays_sales %}
+    <div class="product">
+      <div>
+        <h3>{{ sale.quantity }} x {{ sale.product.name }}</h3>
+        <p>{{ sale.created_at|time:"g:i A" }} · ₦{{ sale.unit_price }} each</p>
+      </div>
+      <div class="price">₦{{ sale.total }}</div>
+    </div>
+  {% empty %}
+    <p class="muted">No sales recorded today yet.</p>
   {% endfor %}
 </section>
 {% endblock %}

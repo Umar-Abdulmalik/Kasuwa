@@ -13,3 +13,7 @@ class ProductForm(forms.ModelForm):
             'stock': 'Stock quantity',
             'low_stock_threshold': 'Warn me when stock is at or below',
         }
+
+
+class SaleForm(forms.Form):
+    quantity = forms.IntegerField(min_value=1, label='Quantity sold')

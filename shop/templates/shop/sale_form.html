@@ -1,0 +1,15 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Sell {{ product.name }} — Kasuwa{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width:520px;margin:0 auto">
+  <h2>Sell <span>{{ product.name }}</span></h2>
+  <p class="muted">Price: ₦{{ product.price }} &nbsp;·&nbsp; In stock: {{ product.stock }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit" style="width:100%;margin-top:10px">Record sale</button>
+  </form>
+</section>
+{% endblock %}
