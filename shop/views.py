@@ -1,3 +1,4 @@
+from django.db.models import Sum
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -12,16 +13,23 @@ from .models import Product, Sale
 def home(request):
     products = Product.objects.filter(owner=request.user)
     today = timezone.localdate()
-    todays_sales = Sale.objects.filter(
-        product__owner=request.user,
-        created_at__date=today,
+    week_ago = today - timezone.timedelta(days=6)
+    sales = Sale.objects.filter(product__owner=request.user)
+    todays_sales = sales.filter(created_at__date=today)
+    week_sales = sales.filter(created_at__date__gte=week_ago)
+    best_sellers = (
+        products.annotate(sold=Sum('sales__quantity'))
+        .filter(sold__isnull=False)
+        .order_by('-sold')[:3]
     )
     return render(request, 'shop/home.html', {
         'products': products,
         'todays_sales': todays_sales,
         'todays_total': sum(sale.total for sale in todays_sales),
+        'week_total': sum(sale.total for sale in week_sales),
+        'best_sellers': best_sellers,
+        'low_stock_count': sum(1 for p in products if p.is_low_stock),
     })
-
 
 @login_required
 def product_create(request):

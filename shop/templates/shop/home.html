@@ -6,12 +6,39 @@
 <section class="card">
   <h2>Welcome, <span>{{ user.username }}</span></h2>
   <p class="muted">Your shop at a glance. Track products, watch stock levels, and record every sale — securely, from any phone.</p>
-  <p style="margin:18px 0 4px;font-size:15px;color:#b8b2a4">Today's sales</p>
-  <p style="margin:0;font-size:34px;font-weight:800;color:#e6c56a">₦{{ todays_total }}</p>
-  <p style="margin-top:20px"><a class="btn" href="{% url 'product_create' %}">+ Add product</a></p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:22px">
+    <div>
+      <p style="margin:0 0 4px;font-size:14px;color:#b8b2a4">Today's sales</p>
+      <p style="margin:0;font-size:32px;font-weight:800;color:#e6c56a">₦<span class="count-up" data-value="{{ todays_total }}">0</span></p>
+    </div>
+    <div>
+      <p style="margin:0 0 4px;font-size:14px;color:#b8b2a4">Last 7 days</p>
+      <p style="margin:0;font-size:32px;font-weight:800;color:#f5f1e8">₦<span class="count-up" data-value="{{ week_total }}">0</span></p>
+    </div>
+    <div>
+      <p style="margin:0 0 4px;font-size:14px;color:#b8b2a4">Low stock</p>
+      <p class="stat-number {% if low_stock_count %}stat-danger{% endif %}"><span class="count-up" data-value="{{ low_stock_count }}">0</span></p>
+    </div>
+  </div>
+  <p style="margin-top:22px"><a class="btn" href="{% url 'product_create' %}">+ Add product</a></p>
 </section>
 
-<section style="margin-top:22px">
+{% if best_sellers %}
+<section style="margin-top:26px">
+  <h2 style="font-size:20px">🏆 Best sellers</h2>
+  {% for product in best_sellers %}
+    <div class="product">
+      <div>
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.sold }} sold</p>
+      </div>
+      <div class="price">₦{{ product.price }}</div>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section style="margin-top:26px">
   <h2 style="font-size:20px">Your products</h2>
   {% for product in products %}
     <div class="product">
@@ -47,4 +74,22 @@
     <p class="muted">No sales recorded today yet.</p>
   {% endfor %}
 </section>
+
+<script>
+  document.querySelectorAll('.count-up').forEach(function (el) {
+    var target = parseFloat(el.dataset.value) || 0;
+    var start = null;
+    function step(timestamp) {
+      if (!start) start = timestamp;
+      var progress = Math.min((timestamp - start) / 900, 1);
+      var value = target * progress;
+      el.textContent = value.toLocaleString('en-NG', {
+        minimumFractionDigits: target % 1 ? 2 : 0,
+        maximumFractionDigits: target % 1 ? 2 : 0
+      });
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+</script>
 {% endblock %}
