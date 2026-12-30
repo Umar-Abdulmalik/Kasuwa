@@ -41,7 +41,13 @@
 <section style="margin-top:26px">
   <h2 style="font-size:20px">Your products</h2>
   {% for product in products %}
-    <div class="product">
+  <div class="product-card">
+    {% if product.image %}
+      <img class="product-photo" src="{{ product.image.url }}" alt="{{ product.name }}">
+    {% else %}
+      <div class="product-letter">{{ product.name|first|upper }}</div>
+    {% endif %}
+    <div class="product-body">
       <div>
         <h3>{{ product.name }}</h3>
         <p>
@@ -55,6 +61,7 @@
         <a class="btn" href="{% url 'sale_create' product.pk %}" style="padding:8px 16px;margin-top:8px;font-size:14px">Sell</a>
       </div>
     </div>
+  </div>
   {% empty %}
     <p class="muted">No products yet. Add your first one above.</p>
   {% endfor %}

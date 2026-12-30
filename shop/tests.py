@@ -1,3 +1,9 @@
+import io
+import tempfile
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from PIL import Image
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -78,3 +84,41 @@ class SaleTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 10)        
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class ProductImageTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username='photographer', password='test-pass-123')
+        self.other = User.objects.create_user(username='watcher', password='test-pass-123')
+
+    def make_image(self, name='rice.jpg'):
+        buffer = io.BytesIO()
+        Image.new('RGB', (10, 10), color='gold').save(buffer, format='JPEG')
+        return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/jpeg')
+
+    def test_owner_can_create_product_with_image(self):
+        self.client.login(username='photographer', password='test-pass-123')
+        self.client.post(reverse('product_create'), {
+            'name': 'Rice 50kg', 'price': '75000.00', 'stock': 10,
+            'low_stock_threshold': 5, 'image': self.make_image(),
+        })
+        product = Product.objects.get(name='Rice 50kg')
+        self.assertTrue(product.image)
+
+    def test_fake_image_is_rejected(self):
+        self.client.login(username='photographer', password='test-pass-123')
+        fake = SimpleUploadedFile('evil.jpg', b'not an image', content_type='image/jpeg')
+        response = self.client.post(reverse('product_create'), {
+            'name': 'Fake', 'price': '100.00', 'stock': 1,
+            'low_stock_threshold': 5, 'image': fake,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Product.objects.filter(name='Fake').exists())
+
+    def test_other_user_cannot_see_product_image(self):
+        Product.objects.create(
+            owner=self.owner, name='Secret Rice', price='75000.00', stock=10,
+            image=self.make_image(),
+        )
+        self.client.login(username='watcher', password='test-pass-123')
+        response = self.client.get(reverse('home'))
+        self.assertNotContains(response, 'Secret Rice')        
